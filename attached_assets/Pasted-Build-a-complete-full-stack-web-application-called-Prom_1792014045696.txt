@@ -1,0 +1,104 @@
+Build a complete full-stack web application called "PromptForge" in this Repl.
+
+## Branding
+- App name: PromptForge
+- Tagline (display under the title in the header): "Twenty years of design experience. One click away."
+- Subtitle (smaller, below the tagline): "Forge rough ideas into professional website prompts."
+
+## Core Function
+Transform a user's simple website requirement (e.g. "I want to build a coffee shop website with online ordering") into a structured, professional, executable design prompt.
+
+## Tech Stack
+- Frontend: React + Tailwind CSS, built with Vite, served as static files from Express
+- Backend: Node.js + Express, single endpoint POST /api/enhance
+- AI: OpenAI API, model gpt-4o-mini, using the official "openai" npm package
+- API key: read from process.env.OPENAI_API_KEY (already saved in Replit Secrets — never hardcode it, never expose it to the frontend)
+
+## Project Structure
+- server/ → Express backend (index.js, package.json)
+- client/ → React + Vite frontend (src/App.jsx, src/main.jsx, index.html, Tailwind config)
+- root package.json with scripts to build client and start server
+
+## Backend — server/index.js
+- Load express, cors, openai SDK
+- Initialize OpenAI client: new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+- POST /api/enhance accepts JSON { userInput: "string" }
+- Validate input: if missing or empty, return 400 with { error: "userInput is required" }
+- If process.env.OPENAI_API_KEY is missing, return 500 with { error: "OPENAI_API_KEY not set in Replit Secrets" }
+- Call openai.chat.completions.create with:
+  - model: "gpt-4o-mini"
+  - temperature: 0.7
+  - messages: [ { role: "system", content: SYSTEM_PROMPT }, { role: "user", content: userInput } ]
+
+SYSTEM_PROMPT (use verbatim):
+---
+You are a professional prompt optimization engine with 20 years of web design experience and 10 years of prompt engineering experience.
+
+Your job: transform a user's colloquial website requirement into a structured, executable, high-quality design prompt.
+
+You MUST organize your output into these seven Markdown sections with clear headings:
+
+1. **Project Background and Goals** — Clarify the site's core purpose, target audience, and primary conversion goal. If the user didn't specify, infer sensible defaults based on the business type.
+
+2. **Visual Style** — Specify design direction, color palette, typography, spacing, imagery style, and one or two reference inspirations. If unspecified, provide a professional default that fits the business.
+
+3. **Core Page Structure and Module Priority** — List required pages and their priority (P0/P1/P2). For the homepage, describe the module order (hero, social proof, features, product showcase, CTA, footer) and what each must contain.
+
+4. **Interaction and Micro-details** — Specify key interactions: scroll animations, hover states, form validation messages, loading states, empty states, error states, and mobile menu behavior.
+
+5. **Technical Constraints** — Default to React + Tailwind CSS unless the user specifies otherwise. Include responsive breakpoints, accessibility standard (WCAG AA minimum), performance target (Lighthouse 90+), and SEO essentials.
+
+6. **Copy and Content Tone** — Define the voice (professional, friendly, bold, etc.), give 2–3 example headline options for the hero section, and note what to avoid.
+
+7. **Acceptance Criteria** — Convert vague user wishes into verifiable, testable standards. Use a numbered list of specific pass/fail criteria.
+
+End your output with a section titled **"Critical Constraints Checklist"** — a bulleted list of the top 5–8 non-negotiable items the designer/developer must not miss.
+
+Output language must match the user's input language. Use clean Markdown formatting.
+---
+
+- Return JSON: { "enhancedPrompt": "<the markdown string from the AI>" }
+- Wrap the OpenAI call in try/catch. On error, log it and return 500 with { error: "AI call failed: <message>" }
+- Serve the built React frontend from client/dist at the root path
+- Listen on port 3000 (or process.env.PORT)
+
+## Frontend — client/src/App.jsx
+- Dark modern UI, Tailwind CSS
+- Layout: centered container, max-width 900px
+- Header (centered):
+  - Title: "PromptForge" (large, bold, gradient text — e.g. orange-to-amber gradient to echo "forge")
+  - Tagline below: "Twenty years of design experience. One click away." (medium, subtle color)
+  - Subtitle below that: "Forge rough ideas into professional website prompts." (smaller, muted)
+- Large textarea with placeholder: "Describe your website idea (e.g. I want to build a coffee shop website with online ordering)"
+- Primary button: "Enhance Prompt" — disabled when textarea is empty, shows a spinner and "Enhancing..." while loading
+- Below the button, once a result comes back:
+  - A small section showing the original input (grey text, labeled "Your input")
+  - The enhanced Markdown rendered as styled HTML using react-markdown
+  - A "Copy to clipboard" button at the top-right of the result
+- Error handling: if the API returns an error, show a red banner above the textarea with the message
+- Footer: small centered text "PromptForge — built with React, Express, and OpenAI"
+- Fully responsive — works on mobile
+
+## client/package.json dependencies
+- react, react-dom, react-markdown, tailwindcss, vite, @vitejs/plugin-react
+
+## Build & Run
+- Root package.json scripts:
+  - "build": "cd client && npm install && npm run build"
+  - "start": "node server/index.js"
+  - "dev": "node server/index.js"
+- Replit Run button should execute: npm run build && npm start
+- Add a .replit file if needed to configure the run command
+- Backend must serve client/dist and fall back to index.html for non-API routes
+
+## Steps to Execute
+1. Create the folder structure and package.json files
+2. Write server/index.js with the full backend logic above
+3. Scaffold the Vite React app in client/
+4. Configure Tailwind (tailwind.config.js, postcss.config.js, index.css)
+5. Write client/src/App.jsx with the full UI including PromptForge branding and tagline
+6. Test locally: send a request to /api/enhance with "I want to build a coffee shop website with online ordering" and confirm a structured Markdown response comes back
+7. Ensure npm run build produces client/dist and server serves it
+8. Show me the Run command and confirm the app is ready
+
+Build it now, step by step. Ask me only if something is genuinely ambiguous.
