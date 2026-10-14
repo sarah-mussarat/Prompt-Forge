@@ -1,1 +1,1 @@
-- [Gemini model availability](gemini-model-availability.md) — Avoid Gemini model IDs that Google has shut down; verify current free-tier support before changing.
+- [Gemini model availability](gemini-model-availability.md) — The user chose 2.5 Flash despite a new-user 404; preserve that choice unless asked to change.
