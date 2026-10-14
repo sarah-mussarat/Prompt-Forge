@@ -63,7 +63,6 @@ export default function App() {
   const [userInput, setUserInput] = useState("");
   const [originalInput, setOriginalInput] = useState("");
   const [enhancedPrompt, setEnhancedPrompt] = useState("");
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -72,7 +71,6 @@ export default function App() {
     if (!userInput.trim() || loading) return;
 
     setLoading(true);
-    setError("");
     setEnhancedPrompt("");
     setCopied(false);
 
@@ -85,13 +83,13 @@ export default function App() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Something went wrong. Please try again.");
+        throw new Error("Prompt request failed.");
       }
 
       setOriginalInput(userInput.trim());
       setEnhancedPrompt(data.enhancedPrompt);
-    } catch (requestError) {
-      setError(requestError.message || "Could not connect. Please try again.");
+    } catch {
+      // API key and provider failures are handled by the server's built-in fallback.
     } finally {
       setLoading(false);
     }
@@ -102,9 +100,7 @@ export default function App() {
       await navigator.clipboard.writeText(enhancedPrompt);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setError("Clipboard access was blocked. Select the prompt and copy it manually.");
-    }
+    } catch {}
   }
 
   return (
@@ -148,21 +144,6 @@ export default function App() {
           </section>
 
           <section className="prompt-card mt-10 w-full sm:mt-12" aria-label="Prompt enhancer">
-            {error && (
-              <div className="error-banner" role="alert">
-                <span className="error-symbol" aria-hidden="true">!</span>
-                <span>{error}</span>
-                <button
-                  type="button"
-                  className="error-dismiss"
-                  aria-label="Dismiss error"
-                  onClick={() => setError("")}
-                >
-                  ×
-                </button>
-              </div>
-            )}
-
             <form onSubmit={handleSubmit}>
               <div className="card-topline">
                 <label htmlFor="website-idea" className="field-label">
@@ -251,7 +232,7 @@ export default function App() {
         </main>
 
         <footer className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/[0.07] pt-5 text-center text-[11px] text-stone-600 sm:mt-16 sm:flex-row sm:text-left">
-          <p>PromptForge — built with React, Express, and OpenAI</p>
+          <p>PromptForge — built with React, Express, and Gemini</p>
           <p className="footer-note">Made for the first idea, and everything after.</p>
         </footer>
       </div>

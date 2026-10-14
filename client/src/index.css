@@ -305,41 +305,6 @@ textarea:focus-visible {
   font-size: 12px;
 }
 
-.error-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 14px 14px 0;
-  border: 1px solid rgba(248, 113, 113, 0.2);
-  border-radius: 9px;
-  padding: 11px 12px;
-  color: #ffb4b4;
-  background: rgba(127, 29, 29, 0.19);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.error-symbol {
-  display: grid;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid rgba(255, 180, 180, 0.5);
-  border-radius: 50%;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.error-dismiss {
-  margin-left: auto;
-  padding: 0 2px;
-  color: #e5a7a7;
-  background: none;
-  font-size: 18px;
-  line-height: 1;
-}
-
 .result-card {
   max-width: 760px;
 }

@@ -1,0 +1,1 @@
+- [Gemini model availability](gemini-model-availability.md) — Avoid Gemini model IDs that Google has shut down; verify current free-tier support before changing.
