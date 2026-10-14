@@ -1,0 +1,67 @@
+Two changes needed to PromptForge. Please implement both:
+
+## CHANGE 1 — Add a "Role" opening line to every output
+
+The generated prompt is missing the classic three-part structure. Update the SYSTEM_PROMPT in server/index.js so every output follows:
+
+1. **Role** — opens with "Act as a..."
+2. **Task** — the seven numbered sections (already present)
+3. **Output** — the Critical Constraints Checklist (already present)
+
+Add this rule at the end of the SYSTEM_PROMPT:
+
+"IMPORTANT: Every output MUST begin with a single line starting with 'Act as a...' that describes the ideal expert persona to execute this project (e.g. 'Act as a senior web designer and full-stack developer with 10+ years of experience building high-conversion websites for small businesses.'). Then a blank line. Then the seven numbered sections. Then the Critical Constraints Checklist. Never skip the role line."
+
+## CHANGE 2 — Add conversation history + mode switch
+
+Add a sidebar or panel on the left side of the UI that shows past enhancements. Requirements:
+
+### History Storage
+- Store each enhancement in the browser's localStorage (no backend needed)
+- Each history entry contains: { id, timestamp, userInput, enhancedPrompt }
+- Keep the last 20 entries maximum (drop the oldest when exceeding)
+- Add a "Clear history" button at the bottom of the sidebar
+
+### History Sidebar UI
+- Fixed left sidebar, ~280px wide on desktop
+- Header: "History" with the count (e.g. "History (7)")
+- Each entry shows:
+  - The first ~60 characters of the user's input as the title
+  - A relative timestamp below (e.g. "2 min ago", "Yesterday", "Oct 12")
+  - Clicking an entry loads it back into the main view (shows both the original input AND the enhanced prompt)
+  - A small "×" button on hover to delete that single entry
+- Empty state: "No history yet. Your enhancements will appear here."
+- Sidebar collapses to a hamburger menu on mobile (< 768px)
+
+### Mode Switch
+Above the textarea, add a small toggle with two modes:
+- **"Enhance"** (default) — the current behavior, takes a rough idea and produces a full professional prompt
+- **"Refine"** — takes an EXISTING enhanced prompt and improves it further (adds detail, tightens language, suggests alternatives)
+
+The mode switch changes which system prompt the backend uses:
+- Enhance mode → the existing SYSTEM_PROMPT
+- Refine mode → a new SYSTEM_PROMPT that says: "You are a senior prompt engineer. The user will give you an existing website design prompt. Improve it by: (1) adding more specific details, (2) fixing vague language, (3) suggesting 2-3 alternative directions in a 'Alternatives' section at the end, (4) preserving all original requirements. Output the improved prompt in the same Markdown structure."
+
+Send the selected mode to the backend as part of the request: { userInput: "...", mode: "enhance" | "refine" }
+
+### Backend Changes
+- POST /api/enhance now accepts { userInput, mode }
+- If mode === "refine", use the refine SYSTEM_PROMPT
+- If mode === "enhance" (or missing), use the current SYSTEM_PROMPT
+- Keep the fallback behavior identical for both modes
+
+### Save to History
+- After a successful response, save the { userInput, enhancedPrompt, timestamp, mode } to localStorage
+- Refresh the sidebar list automatically
+
+## Keep Everything Else Identical
+- Same PromptForge branding and tagline
+- Same dark theme
+- Same 7-section output structure
+- Same Gemini integration and fallback
+
+After implementing, restart the server and test both modes with the coffee shop input. Confirm:
+1. The output now starts with "Act as a..."
+2. Clicking "Enhance" saves the result to the sidebar history
+3. Clicking a history entry loads it back
+4. Switching to "Refine" mode and submitting the same text produces an improved version

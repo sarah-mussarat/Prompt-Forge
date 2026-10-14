@@ -29,9 +29,33 @@ You MUST organize your output into these seven Markdown sections with clear head
 
 End your output with a section titled **"Critical Constraints Checklist"** — a bulleted list of the top 5–8 non-negotiable items the designer/developer must not miss.
 
-Output language must match the user's input language. Use clean Markdown formatting.`;
+Output language must match the user's input language. Use clean Markdown formatting.
 
-const MOCK_ENHANCED_PROMPT = `## 1. Project Background and Goals
+IMPORTANT: Every output MUST begin with a single line starting with 'Act as a...' that describes the ideal expert persona to execute this project (e.g. 'Act as a senior web designer and full-stack developer with 10+ years of experience building high-conversion websites for small businesses.'). Then a blank line. Then the seven numbered sections. Then the Critical Constraints Checklist. Never skip the role line.`;
+
+const REFINE_SYSTEM_PROMPT = `You are a senior prompt engineer. The user will give you an existing website design prompt. Improve it by: (1) adding more specific details, (2) fixing vague language, (3) suggesting 2-3 alternative directions in a 'Alternatives' section at the end, (4) preserving all original requirements. Output the improved prompt in the same Markdown structure.
+
+Use these seven numbered Markdown section headings exactly as written and in this order: **Project Background and Goals**, **Visual Style**, **Core Page Structure and Module Priority**, **Interaction and Micro-details**, **Technical Constraints**, **Copy and Content Tone**, and **Acceptance Criteria**. Include substantive, specific guidance under every heading. Do not omit, combine, or rename a heading. If the input is a short idea rather than a complete prompt, expand it into this full structure using sensible assumptions without inventing constraints that conflict with the user's idea.
+
+After the seven sections, include a **Critical Constraints Checklist**. Then append an **Alternatives** section with 2–3 distinct design directions. Preserve every original requirement; do not return only a summary or alternatives.
+
+IMPORTANT: Every output MUST begin with a single line starting with 'Act as a...' that describes the ideal expert persona to execute this project. Then a blank line. Then the seven numbered sections. Then the Critical Constraints Checklist. After the checklist, add an "Alternatives" section with 2–3 distinct directions. Never skip the role line.`;
+
+const ENHANCE_ROLE_LINE =
+  "Act as a senior web designer and full-stack developer with 10+ years of experience building high-conversion websites for small businesses.";
+const REFINE_ROLE_LINE =
+  "Act as a senior prompt engineer and web design strategist with 10+ years of experience improving executable website prompts.";
+
+function ensureRoleOpening(prompt, mode) {
+  const content = String(prompt || "").trim();
+  if (/^Act as a\b/i.test(content)) return content;
+  const roleLine = mode === "refine" ? REFINE_ROLE_LINE : ENHANCE_ROLE_LINE;
+  return `${roleLine}\n\n${content}`;
+}
+
+const MOCK_ENHANCED_PROMPT = `Act as a senior web designer and full-stack developer with 10+ years of experience building high-conversion websites for small businesses.
+
+## 1. Project Background and Goals
 
 Create a welcoming, conversion-focused website for an independent neighborhood coffee shop that serves specialty coffee, espresso drinks, pastries, and online pickup orders. The primary audience is nearby residents, commuters, and remote workers looking for quality drinks and a convenient local café. The primary conversion goal is to complete an online order for pickup; secondary goals are to visit the café and join its loyalty program.
 
@@ -126,7 +150,8 @@ app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
 app.post("/api/enhance", async (req, res) => {
-  const { userInput } = req.body || {};
+  const { userInput, mode: requestedMode } = req.body || {};
+  const mode = requestedMode === "refine" ? "refine" : "enhance";
 
   if (typeof userInput !== "string" || !userInput.trim()) {
     return res.status(400).json({ error: "userInput is required" });
@@ -140,15 +165,18 @@ app.post("/api/enhance", async (req, res) => {
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     const model = genAI.getGenerativeModel({
       model: "gemini-3.8-flash",
-      systemInstruction: SYSTEM_PROMPT,
+      systemInstruction: mode === "refine" ? REFINE_SYSTEM_PROMPT : SYSTEM_PROMPT,
     });
     const result = await model.generateContent(userInput);
     const enhancedPrompt = result.response.text();
-    return res.json({ enhancedPrompt });
+    if (!enhancedPrompt.trim()) {
+      throw new Error("Gemini returned an empty response.");
+    }
+    return res.json({ enhancedPrompt: ensureRoleOpening(enhancedPrompt, mode) });
   } catch (error) {
     const status = error?.status ? `status ${error.status}` : error?.name || "unknown error";
     console.warn(`Gemini unavailable (${status}); returning the built-in example prompt.`);
-    return res.json({ enhancedPrompt: MOCK_ENHANCED_PROMPT });
+    return res.json({ enhancedPrompt: ensureRoleOpening(MOCK_ENHANCED_PROMPT, mode) });
   }
 });
 
