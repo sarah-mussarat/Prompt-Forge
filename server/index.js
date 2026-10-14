@@ -139,7 +139,7 @@ app.post("/api/enhance", async (req, res) => {
 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.8-flash",
       systemInstruction: SYSTEM_PROMPT,
     });
     const result = await model.generateContent(userInput);
@@ -160,7 +160,7 @@ app.use((req, res) => {
   return res.sendFile(indexHtml);
 });
 
-const port = Number(process.env.PORT) || 3000;
+const port = Number(process.env.PORT) || 5000;
 app.listen(port, "0.0.0.0", () => {
   console.log(`PromptForge is listening on port ${port}`);
 });

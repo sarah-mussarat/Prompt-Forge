@@ -13,4 +13,4 @@ Forge rough ideas into professional website prompts.
    npm start
    ```
 
-PromptForge uses Gemini 2.5 Flash on the free tier and has no billing costs. If the key is missing or Gemini cannot complete a request, the app returns its built-in seven-section coffee-shop example instead.
+PromptForge uses Gemini 3.8 Flash on the free tier and has no billing costs. If the key is missing or Gemini cannot complete a request, the app returns its built-in seven-section coffee-shop example instead.
